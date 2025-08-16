@@ -5,6 +5,7 @@ import { ContentModel, LinkModel, UserModel } from "./db";
 import { JWT_PASSWORD } from "./config";
 import { userMiddleware } from "./middleware";
 import cors from "cors";
+import {Types} from 'mongoose'
 
 const app = express();
 app.use(express.json());
@@ -82,17 +83,30 @@ app.get("/api/v1/content", userMiddleware, async (req, res) => {
     })
 })
 
-app.delete("/api/v1/content", userMiddleware, async (req, res) => {
-    const contentId = req.body.contentId;
 
-    await ContentModel.deleteMany({
-        contentId,
-        userId: req.userId
-    })
+app.delete("/api/v1/content",async(req,res)=>{
 
-    res.json({
-        message: "Deleted"
-    })
+    try {
+
+        const msg = await ContentModel.deleteMany({
+            _id: new Types.ObjectId(`${req.body.contentId}`),
+            userId: new Types.ObjectId(`${req.userId}`)
+
+            //Delete all documents where contentId equals <value> AND userId equals <value>
+        })
+
+        res.json({
+            message:"deleted successfully",
+            msg:msg
+        })
+        
+    } catch (error) {
+        res.json({
+            message:"error deleting "
+        })
+    }
+
+
 })
 
 app.post("/api/v1/brain/share", userMiddleware, async (req, res) => {
